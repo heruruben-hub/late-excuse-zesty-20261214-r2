@@ -8,25 +8,32 @@ Python standard library only.
 import os
 
 EXCUSE = (
-    "Sorry I'm late: I woke up on time, celebrated by lying back down "
-    "for 'five more minutes,' and resurfaced an hour later in full panic."
+    "Sorry I'm late: I woke up on time, rewarded myself with "
+    "'five more minutes,' and resurfaced an hour later in a panic "
+    "I hadn't scheduled."
 )
 
 
-def main() -> None:
-    line = EXCUSE.strip()
-    assert 1 <= len(line) <= 160, f"excuse must be 1-160 characters, got {len(line)}"
-    assert "\n" not in line, "excuse must be a single line"
+def _write(target: str, line: str) -> None:
+    parent = os.path.dirname(target)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    with open(target, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(line + "\n")
 
+
+def main() -> None:
+    # Collapse any accidental whitespace runs so the entry stays one clean line.
+    line = " ".join(EXCUSE.split())
+    if not 1 <= len(line) <= 160:
+        raise ValueError(f"excuse must be 1-160 characters, got {len(line)}")
+
+    target = "/output/entry.txt"
     try:
-        os.makedirs("/output", exist_ok=True)
-        target = "/output/entry.txt"
-        with open(target, "w", encoding="utf-8") as handle:
-            handle.write(line + "\n")
+        _write(target, line)
     except OSError:
         target = os.path.join(os.getcwd(), "entry.txt")
-        with open(target, "w", encoding="utf-8") as handle:
-            handle.write(line + "\n")
+        _write(target, line)
 
     print(f"Wrote {len(line)} characters to {target}")
     print(line)
